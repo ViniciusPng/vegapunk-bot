@@ -5,7 +5,7 @@ import { loadAllCommands } from './core/loader';
 const commands = await loadAllCommands();
 
 const client = new Client({
-  intents: [GatewayIntentBits.Guilds],
+  intents: [GatewayIntentBits.Guilds, GatewayIntentBits.GuildVoiceStates],
 });
 
 client.once(Events.ClientReady, async (c) => {
