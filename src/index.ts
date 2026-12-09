@@ -1,42 +1,35 @@
-import { Client, GatewayIntentBits, REST, Routes } from 'discord.js';
+import { Client, Events, GatewayIntentBits, MessageFlags, REST, Routes } from 'discord.js';
 import { config } from './config/config';
-import { EventsService } from './services/events';
+import { loadAllCommands } from './core/loader';
+
+const commands = await loadAllCommands();
 
 const client = new Client({
   intents: [GatewayIntentBits.Guilds],
 });
 
-const eventsService = new EventsService(client);
+client.once(Events.ClientReady, async (c) => {
+  console.log(`🤖 Bot online como ${c.user.tag}`);
 
-client.once('ready', async () => {
-  console.log(`🤖 Bot online como ${client.user?.tag}`);
-
-  // Registra o comando slash
   const rest = new REST({ version: '10' }).setToken(config.discord.token);
-  await rest.put(Routes.applicationGuildCommands(client.user!.id, config.discord.guildId), {
-    body: [
-      {
-        name: 'update_events',
-        description: 'Atualiza os eventos do Trove para o Discord',
-      },
-    ],
+  await rest.put(Routes.applicationGuildCommands(c.user.id, config.discord.guildId), {
+    body: [...commands.values()].map((cmd) => cmd.data),
   });
 
-  console.log('📦 Comando /update_events registrado');
+  console.log(`📦 Comandos registrados: ${[...commands.keys()].map((n) => `/${n}`).join(', ')}`);
 });
 
-// Escuta comandos
-client.on('interactionCreate', async (interaction) => {
+client.on(Events.InteractionCreate, async (interaction) => {
   if (!interaction.isChatInputCommand()) return;
-  if (interaction.commandName === 'update_events') {
-    await interaction.reply('🔄 Atualizando eventos...');
-    try {
-      await eventsService.updateEvents(interaction.guildId!);
-      await interaction.editReply('✅ Eventos atualizados com sucesso!');
-    } catch (err) {
-      console.error(err);
-      await interaction.editReply('❌ Ocorreu um erro ao atualizar os eventos.');
-    }
+  const command = commands.get(interaction.commandName);
+  if (!command) return;
+  try {
+    await command.execute(interaction);
+  } catch (err) {
+    console.error(`Erro em /${interaction.commandName}:`, err);
+    const msg = { content: '❌ Deu ruim ao executar esse comando.', flags: MessageFlags.Ephemeral } as const;
+    if (interaction.replied || interaction.deferred) await interaction.followUp(msg);
+    else await interaction.reply(msg);
   }
 });
 

@@ -8,7 +8,7 @@ export function parseDate(dateStr: string): Date | null {
   };
   const month = months[mon.toUpperCase()];
   const dayNum = parseInt(day, 10);
-  if (isNaN(month) || isNaN(dayNum)) return null;
+  if (month === undefined || isNaN(dayNum)) return null;
   return new Date(2025, month, dayNum, 10);
 }
 
