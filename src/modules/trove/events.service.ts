@@ -1,21 +1,21 @@
 import axios from 'axios';
 import * as cheerio from 'cheerio';
 import { Client, GuildScheduledEventEntityType, GuildScheduledEventPrivacyLevel, ForumChannel } from 'discord.js';
-import { config } from '../config/config';
-import { parseDate, formatDate } from '../utils/date';
+import { troveConfig } from './config';
+import { parseDate, formatDate } from './date';
 
 export class EventsService {
   constructor(private client: Client) {}
 
   async updateEvents(guildId: string) {
     const guild = await this.client.guilds.fetch(guildId);
-    const forum = await guild.channels.fetch(config.discord.forumChannelId);
+    const forum = await guild.channels.fetch(troveConfig.forumChannelId);
 
     if (!forum?.isThreadOnly() || forum.type !== 15) {
       throw new Error('Canal de fórum inválido.');
     }
 
-    const res = await axios.get(config.trove.eventsUrl);
+    const res = await axios.get(troveConfig.eventsUrl);
     const $ = cheerio.load(res.data);
 
     const events = $('.row .col-xl-6').toArray();
