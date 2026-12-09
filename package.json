@@ -1,5 +1,5 @@
 {
-  "name": "vegapunk-bot",
+  "name": "vega-bot",
   "module": "src/index.ts",
   "type": "module",
   "private": true,
