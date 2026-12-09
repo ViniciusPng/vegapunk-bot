@@ -1,5 +1,6 @@
 import type {
   ChatInputCommandInteraction,
+  Message,
   RESTPostAPIChatInputApplicationCommandsJSONBody,
 } from 'discord.js';
 
@@ -8,6 +9,14 @@ export interface Command {
   /** Definição enviada ao Discord (use `new SlashCommandBuilder()...toJSON()`). */
   data: RESTPostAPIChatInputApplicationCommandsJSONBody;
   execute(interaction: ChatInputCommandInteraction): Promise<void>;
+  /**
+   * Opcional: permite chamar o comando pelo nome no chat, ex.: "Vega, entra".
+   * `palavras` são os jeitos de pedir (a primeira palavra depois de "Vega").
+   */
+  chamado?: {
+    palavras: string[];
+    run(message: Message<true>, resto: string): Promise<void>;
+  };
 }
 
 /**
